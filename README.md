@@ -1,5 +1,5 @@
 # Web-to-GenAI Promotional Content Studio
-
+https://personal-ai-content-generator-tool.streamlit.app/
 A modular Streamlit web application built in Python that ingests structured website JSON data, builds context-grounded creative briefs and prompts with local caching, generates promotional visuals, and exports smooth zoom/pan MP4 motion clips.
 
 ## Key Features
