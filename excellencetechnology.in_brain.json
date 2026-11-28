@@ -1,0 +1,114 @@
+{
+  "company_name": "Excellence Technology",
+  "website_url": "https://excellencetechnology.in/",
+  "tagline_or_slogan": "Practical, Personalized Classroom Training with Placement Support",
+  "executive_summary": "Excellence Technology is an ISO 9001:2015 certified advanced web education and software development company based in Chandigarh and Mohali, with additional regional and international branches. It specializes in career-oriented IT courses, 6-week and 6-month industrial training, internships, and combo programs covering full-stack development, artificial intelligence, data science, cyber security, and digital marketing. In addition to technical training, it provides software and mobile app development services, e-commerce portal development, and digital marketing services.",
+  "industry_and_sector": [
+    "Information Technology",
+    "EdTech & Vocational Training",
+    "Software Development",
+    "Digital Marketing Services"
+  ],
+  "target_audience": [
+    "College students and engineering undergraduates",
+    "Graduates seeking career transition or job placement",
+    "Job seekers in IT and digital domains",
+    "Academic institutions and colleges seeking MoUs and institutional training"
+  ],
+  "products_and_services": [
+    {
+      "name": "6-Month and 6-Week Industrial Training & Internships",
+      "description": "Practical, instructor-led industrial training designed for students and graduates with hands-on assignments and live projects in various IT disciplines.",
+      "key_features": [
+        "2–4 real industry projects",
+        "100% certification guarantee",
+        "Flexible batch schedules (2–6 months)",
+        "Job placement assistance"
+      ],
+      "pricing_details": "Zero-cost, 12-month EMI options available; free/scholarship programs and group admission discounts offered"
+    },
+    {
+      "name": "Combo Packs with AI",
+      "description": "Integrated multi-skill programs combining foundational and advanced tools alongside AI technology.",
+      "key_features": [
+        "Full Stack Combo pack with AI (MERN, React JS, DSA, DevOps, Python, DBMS)",
+        "Data Scientist Combo Pack with AI (Data Science, Data Analysis, Python, DSA, SQL, ML)",
+        "AI Engineer Combo Pack with Pro Tools (Python, Gen AI, Data Science, ML, Deep Learning, NLP)",
+        "Cyber Security Expert Combo Pack with AI (Web Security, Forensics, Ethical Hacking, Linux, Cloud Security)",
+        "Graphic Design Combo Pack with AI (Photoshop, Illustrator, InDesign, UI/UX)",
+        "Digital Marketing Combo Pack with AI (Performance Marketing, SEO, Social Growth, Copywriting)",
+        "50+ certified industry live projects",
+        "4–12 month duration"
+      ],
+      "pricing_details": "Zero-cost 12-month EMI available"
+    },
+    {
+      "name": "Classroom & Modular IT Training Courses",
+      "description": "Individual professional courses covering programming, web technologies, app development, and professional analytics.",
+      "key_features": [
+        "Web Technologies (Full Stack, React, Angular, Node, PHP, Laravel, Java, Django, Flask, WordPress)",
+        "App Development (Android, React Native, Flutter, Kotlin)",
+        "Programming Courses (Python, Java, C/C++, DSA, JavaScript)",
+        "Professional Courses (AI, Machine Learning, Data Analytics, Business Analytics, Graphic Designing, Software Testing, Cloud Computing, DevOps)",
+        "Digital Marketing (SEO, Social Media Marketing, Google Ads, Online Bidding)"
+      ],
+      "pricing_details": "Free demo classes available prior to enrollment"
+    },
+    {
+      "name": "Software and IT Services",
+      "description": "Enterprise software and technology solutions developed for clients.",
+      "key_features": [
+        "Web Development",
+        "Mobile App Development",
+        "E-commerce Portal Development",
+        "Digital Marketing"
+      ],
+      "pricing_details": null
+    }
+  ],
+  "key_differentiators": [
+    "ISO 9001:2015 certified company with globally recognized certifications",
+    "Over 35,000 professionals trained with 4.9/5 verified student rating",
+    "Network of 200+ to 700+ hiring and placement partner companies",
+    "50+ signed MoUs with academic institutions and colleges",
+    "Hands-on practical training on live industry projects rather than pure theory",
+    "Zero-cost 12-month EMI payment support and scholarship schemes",
+    "Multiple physical learning branches across North India and international presence in Canada"
+  ],
+  "leadership_and_team": [
+    "Deepak Kashayap (Founder & CEO)"
+  ],
+  "notable_clients_or_partners": [
+    "50+ partnered colleges and universities through MoUs",
+    "700+ placement and hiring partner companies"
+  ],
+  "contact_and_social": {
+    "emails": [
+      "info@rosybrown-camel-296052.hostingersite.com"
+    ],
+    "phones": [
+      "+91 9317788822",
+      "+91 9357788822"
+    ],
+    "locations": [
+      "SCO 62-63 Second Floor, Sector 34A, Sector 34, Chandigarh, 160022",
+      "C-133 First Floor Industrial Area Phase-8 Sector-72, Mohali",
+      "Zirakpur, India",
+      "Patiala, India",
+      "Hamirpur, India",
+      "Dharamshala, India",
+      "Solan, India",
+      "Ambala, India",
+      "Canada"
+    ],
+    "social_links": []
+  },
+  "faq_and_agent_context": [
+    "Office operating hours are Monday to Saturday from 9:00 AM to 6:30 PM.",
+    "Free demo classes are available for prospective students across all courses prior to enrollment.",
+    "Certifications awarded by Excellence Technology are ISO 9001:2015 certified and recognized internationally for overseas employment.",
+    "Dedicated placement support and interview preparation assistance are provided after successful course completion.",
+    "Training formats include classroom mode across multiple city branches as well as online mode.",
+    "Flexible financing is offered with zero-cost EMI plans up to 12 months, along with special pricing for group admissions."
+  ]
+}
