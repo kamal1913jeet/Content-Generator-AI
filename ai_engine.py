@@ -23,33 +23,99 @@ def load_scraped_json(
         return json.load(f)
 
 
-def build_context_summary(scraped_data: dict[str, Any], max_chars: int = 3000) -> str:
-    """Convert Excellence Technology JSON into a compact text summary for prompts."""
-    company = scraped_data.get("company_name", "Excellence Technology")
-    tagline = scraped_data.get("tagline_or_slogan", "")
-    summary = scraped_data.get("executive_summary", "")
+def summarize_json_context(scraped_data: dict[str, Any] | None) -> str:
+    if not scraped_data:
+        return ""
+
+    company = scraped_data.get("company_name") or ""
+    tagline = scraped_data.get("tagline_or_slogan") or ""
+    summary = scraped_data.get("executive_summary") or ""
 
     services = [
         item.get("name", "")
         for item in scraped_data.get("products_and_services", [])
         if isinstance(item, dict) and item.get("name")
     ]
-    differentiators = scraped_data.get("key_differentiators", [])
-    locations = scraped_data.get("contact_and_social", {}).get("locations", [])
-    faqs = scraped_data.get("faq_and_agent_context", [])
-
-    lines = [
-        f"Company: {company}",
-        f"Tagline: {tagline}" if tagline else "",
-        f"Overview: {summary}" if summary else "",
-        "Programs & Services: " + (", ".join(services) if services else "N/A"),
-        "Key Highlights: " + (" | ".join(differentiators[:5]) if differentiators else "N/A"),
-        "Locations: " + (", ".join(locations[:6]) if locations else "N/A"),
-        "Key Info: " + (" | ".join(faqs[:3]) if faqs else "N/A"),
+    highlights = [
+        str(item) for item in scraped_data.get("key_differentiators", []) if item
     ]
+    locations = (
+        scraped_data.get("contact_and_social", {}).get("locations", [])
+        if isinstance(scraped_data.get("contact_and_social"), dict)
+        else []
+    )
 
-    compact = "\n".join(line for line in lines if line)
-    return compact[:max_chars]
+    parts = []
+    if company:
+        parts.append(f"Brand: {company}")
+    if tagline:
+        parts.append(f"Tagline: {tagline}")
+    if summary:
+        parts.append(f"Overview: {summary}")
+    if services:
+        parts.append("Programs/Services: " + ", ".join(services[:5]))
+    if highlights:
+        parts.append("Key Highlights/Achievements: " + ", ".join(highlights[:4]))
+    if locations:
+        parts.append("Locations: " + ", ".join(str(loc) for loc in locations[:4]))
+
+    return " | ".join(parts)
+
+
+def generate_creative_brief(
+    scraped_data: dict[str, Any] | None,
+    user_goal: str,
+    style_notes: str = "",
+    use_cache: bool = True,
+) -> dict[str, Any]:
+    context_summary = summarize_json_context(scraped_data)
+
+    if scraped_data:
+        company = scraped_data.get("company_name", "")
+        services = [
+            s.get("name", "")
+            for s in scraped_data.get("products_and_services", [])
+            if isinstance(s, dict) and s.get("name")
+        ]
+        highlights = [
+            str(h) for h in scraped_data.get("key_differentiators", []) if h
+        ]
+        locations = (
+            scraped_data.get("contact_and_social", {}).get("locations", [])
+            if isinstance(scraped_data.get("contact_and_social"), dict)
+            else []
+        )
+
+        # Build rich grounding details from the JSON
+        detail_bits = []
+        if company:
+            detail_bits.append(f"for {company}")
+        if services:
+            detail_bits.append(f"featuring {', '.join(services[:3])}")
+        if locations:
+            detail_bits.append(f"at {', '.join(str(x) for x in locations[:2])}")
+        if highlights:
+            detail_bits.append(f"highlighting {', '.join(highlights[:2])}")
+
+        json_enrichment = ", ".join(detail_bits)
+        image_prompt = (
+            f"{user_goal}, {json_enrichment}, {style_notes}, "
+            f"clean layout, high resolution"
+        ).strip(", ")
+        animation_prompt = (
+            f"Smooth camera pan and gentle motion graphics {json_enrichment}. "
+            f"Concept: {user_goal}. Style: {style_notes}."
+        )
+    else:
+        # Pure prompt-only mode (no JSON loaded)
+        image_prompt = f"{user_goal}, {style_notes}, high clarity, balanced composition".strip(", ")
+        animation_prompt = f"Smooth camera pan and subtle motion graphics: {user_goal}. Style: {style_notes}."
+
+    return {
+        "image_prompt": image_prompt,
+        "animation_prompt": animation_prompt,
+        "context_used": context_summary or "None (Prompt-only mode)",
+    }
 
 
 def _get_cache_path(cache_key: str) -> Path:
@@ -58,63 +124,7 @@ def _get_cache_path(cache_key: str) -> Path:
     return CACHE_DIR / f"{digest}.json"
 
 
-def generate_creative_brief(
-    scraped_data: dict[str, Any],
-    user_goal: str,
-    style_notes: str = "clean, modern, warm editorial visual",
-    use_cache: bool = True,
-) -> dict[str, Any]:
-    """
-    Generate image and animation prompts grounded in Excellence Technology's JSON,
-    using local caching to avoid repeated work.
-    """
-    context_text = build_context_summary(scraped_data)
-    cache_payload = json.dumps(
-        {
-            "context": context_text,
-            "goal": user_goal,
-            "style": style_notes,
-        },
-        sort_keys=True,
-    )
-    cache_file = _get_cache_path(cache_payload)
 
-    if use_cache and cache_file.exists():
-        with open(cache_file, "r", encoding="utf-8") as f:
-            cached = json.load(f)
-            cached["from_cache"] = True
-            return cached
-
-    company = scraped_data.get("company_name") or "Excellence Technology"
-    services = [
-        item.get("name", "")
-        for item in scraped_data.get("products_and_services", [])[:3]
-        if isinstance(item, dict) and item.get("name")
-    ]
-    focus_topic = ", ".join(services) if services else company
-
-    brief = {
-        "from_cache": False,
-        "company": company,
-        "goal": user_goal,
-        "target_topic": focus_topic,
-        "visual_style": style_notes,
-        "image_prompt": (
-        f"{user_goal}, {style_notes}, inspired by {company} ({focus_topic}), "
-        f"high clarity, balanced composition, no cluttered text"
-        ),
-        "animation_prompt": (
-            f"Smooth camera pan and gentle motion graphics introducing {company} and {focus_topic}, "
-            f"aligned with goal: {user_goal}"
-        ),
-        "grounding_context": context_text,
-    }
-
-    if use_cache:
-        with open(cache_file, "w", encoding="utf-8") as f:
-            json.dump(brief, f, indent=2, ensure_ascii=False)
-
-    return brief
 
 
 def refine_with_gemini(prompt_text: str, api_key: str | None = None) -> str:
