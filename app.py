@@ -1,12 +1,13 @@
 import json
 import streamlit as st
 from ai_engine import (
+    ASPECT_RATIOS,
+    add_poster_banner,
     generate_animation_from_image,
     generate_creative_brief,
     generate_image_from_prompt,
     refine_with_gemini,
 )
-
 st.set_page_config(page_title="Web-to-GenAI Content Studio", layout="wide")
 
 if "scraped_data" not in st.session_state:
