@@ -13,6 +13,12 @@ BASE_DIR = Path(__file__).resolve().parent
 CACHE_DIR = BASE_DIR / ".ai_cache"
 load_dotenv(BASE_DIR / ".env")
 
+ASPECT_RATIOS: dict[str, tuple[int, int]] = {
+    "16:9 (Landscape / Banner)": (768, 432),
+    "1:1 (Square / Post)": (640, 640),
+    "9:16 (Vertical / Reel)": (432, 768),
+}
+
 
 
 def load_scraped_json(
@@ -241,12 +247,6 @@ def generate_animation_from_image(
             return f.read()
     finally:
         Path(tmp_path).unlink(missing_ok=True)
-
-ASPECT_RATIOS: dict[str, tuple[int, int]] = {
-    "16:9 (Landscape / Banner)": (768, 432),
-    "1:1 (Square / Post)": (640, 640),
-    "9:16 (Vertical / Reel)": (432, 768),
-}
 
 
 def add_poster_banner(
