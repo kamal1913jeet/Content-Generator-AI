@@ -241,7 +241,120 @@ def generate_animation_from_image(
             return f.read()
     finally:
         Path(tmp_path).unlink(missing_ok=True)
-        
+
+ASPECT_RATIOS: dict[str, tuple[int, int]] = {
+    "16:9 (Landscape / Banner)": (768, 432),
+    "1:1 (Square / Post)": (640, 640),
+    "9:16 (Vertical / Reel)": (432, 768),
+}
+
+
+def add_poster_banner(
+    image_bytes: bytes,
+    headline: str = "",
+    subheadline: str = "",
+) -> bytes:
+    """
+    Overlay a crisp bottom/top banner with readable text using Pillow.
+    Returns original image bytes if no text is provided.
+    """
+    headline = headline.strip()
+    subheadline = subheadline.strip()
+    if not headline and not subheadline:
+        return image_bytes
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
+    w, h = img.size
+
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+
+    bar_height = max(int(h * 0.22), 70)
+    bar_top = h - bar_height
+    draw.rectangle([0, bar_top, w, h], fill=(15, 23, 42, 205))  # dark slate translucent bar
+
+    font_title = ImageFont.load_default(size=max(int(bar_height * 0.28), 18))
+    font_sub = ImageFont.load_default(size=max(int(bar_height * 0.18), 13))
+
+    pad_x = max(int(w * 0.04), 16)
+    cur_y = bar_top + max(int(bar_height * 0.16), 10)
+
+    if headline:
+        draw.text((pad_x, cur_y), headline, fill=(255, 255, 255, 255), font=font_title)
+        cur_y += max(int(bar_height * 0.36), 24)
+
+    if subheadline:
+        draw.text((pad_x, cur_y), subheadline, fill=(226, 232, 240, 245), font=font_sub)
+
+    combined = Image.alpha_composite(img, overlay).convert("RGB")
+    buf = io.BytesIO()
+    combined.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def generate_animation_from_image(
+    image_bytes: bytes,
+    duration_sec: float = 4.0,
+    fps: int = 24,
+    motion_style: str = "zoom_in",
+) -> bytes:
+    """
+    Create a smooth MP4 clip from image bytes with selectable motion:
+    'zoom_in', 'zoom_out', 'pan_right', or 'pan_left'.
+    """
+    import tempfile
+    import imageio.v3 as iio
+    import numpy as np
+    from PIL import Image
+
+    base_img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    width, height = base_img.size
+    width += width % 2
+    height += height % 2
+    base_img = base_img.resize((width, height), Image.Resampling.LANCZOS)
+
+    total_frames = max(int(duration_sec * fps), 12)
+    frames: list[np.ndarray] = []
+
+    for i in range(total_frames):
+        t = i / max(total_frames - 1, 1)
+
+        if motion_style == "zoom_out":
+            scale = 1.10 - (0.10 * t)
+            cx, cy = 0.5, 0.5
+        elif motion_style == "pan_right":
+            scale = 1.08
+            cx, cy = 0.35 + (0.30 * t), 0.5
+        elif motion_style == "pan_left":
+            scale = 1.08
+            cx, cy = 0.65 - (0.30 * t), 0.5
+        else:  # "zoom_in"
+            scale = 1.0 + (0.08 * t)
+            cx, cy = 0.5 + (0.08 * t), 0.5
+
+        crop_w = int(round(width / scale))
+        crop_h = int(round(height / scale))
+        max_x = max(width - crop_w, 0)
+        max_y = max(height - crop_h, 0)
+
+        left = int(round(max_x * max(0.0, min(1.0, cx))))
+        top = int(round(max_y * max(0.0, min(1.0, cy))))
+
+        cropped = base_img.crop((left, top, left + crop_w, top + crop_h))
+        resized = cropped.resize((width, height), Image.Resampling.LANCZOS)
+        frames.append(np.asarray(resized))
+
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
+        tmp_path = tmp.name
+
+    try:
+        iio.imwrite(tmp_path, np.stack(frames), fps=fps, codec="libx264")
+        with open(tmp_path, "rb") as f:
+            return f.read()
+    finally:
+        Path(tmp_path).unlink(missing_ok=True)
 if __name__ == "__main__":
     data = load_scraped_json(str(BASE_DIR / "excellencetechnology.in_brain.json"))
     result = generate_creative_brief(
